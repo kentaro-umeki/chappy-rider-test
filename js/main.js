@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const c=document.getElementById("game"),g=c.getContext("2d",{alpha:false}),$=id=>document.getElementById(id),W=360,F=520;
-const bikes={red:{color:"#e95f45",price:0},blue:{color:"#4c9ee8",price:30},green:{color:"#59b86b",price:60}};
+const bikes={red:{color:"#e95f45",price:0,type:"city"},blue:{color:"#4c9ee8",price:30,type:"city"},green:{color:"#59b86b",price:60,type:"city"},mtb:{color:"#f0a83c",price:90,type:"mtb"},road:{color:"#d9e5ef",price:120,type:"road"}};red:{color:"#e95f45",price:0},blue:{color:"#4c9ee8",price:30},green:{color:"#59b86b",price:60}};
 let state="title",last=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],fx=[],got=0;
 let muted=localStorage.getItem("chappyRiderMuted")==="true",audioCtx=null;
 let vibrationOn=localStorage.getItem("chappyRiderVibration")!=="false";
