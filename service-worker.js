@@ -1,4 +1,4 @@
-const CACHE="chappy-rider-v2.3.6";
+const CACHE="chappy-rider-v2.3.7";
 const FILES=["./","./index.html","./style.css","./manifest.json","./js/main.js","./assets/icons/icon-192.png","./assets/icons/icon-512.png"];
 
 self.addEventListener("install",event=>{
