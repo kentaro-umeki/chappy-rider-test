@@ -24,3 +24,5 @@ jobs:
         run: node tests/game-balance.test.js
       - name: Run responsive and accessibility source checks
         run: node tests/responsive-accessibility.test.js
+      - name: Run PWA and offline resource checks
+        run: node tests/pwa-offline.test.js
