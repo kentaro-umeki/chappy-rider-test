@@ -2,7 +2,7 @@
 const c=document.getElementById("game"),g=c.getContext("2d",{alpha:false}),$=id=>document.getElementById(id),W=360,F=520;
 const bikes={red:{color:"#e95f45",price:0},blue:{color:"#4c9ee8",price:30},green:{color:"#59b86b",price:60},mtb:{color:"#f0a83c",price:90},road:{color:"#d9e5ef",price:120}};
 const btn={red:"bikeRed",blue:"bikeBlue",green:"bikeGreen",mtb:"bikeMtb",road:"bikeRoad"};
-let state="title",last=0,rafId=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],got=0;
+let state="title",last=0,rafId=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],got=0,jumpBuffer=0;
 const storage={get(key,fallback=null){try{const value=window.localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}},set(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}};
 let muted=storage.get("chappyRiderMuted")==="true",audioCtx=null,vibrationOn=storage.get("chappyRiderVibration")!=="false";
 const savedNumber=(key,fallback=0)=>{const n=Number(storage.get(key,String(fallback)));return Number.isFinite(n)&&n>=0?Math.floor(n):fallback};
@@ -16,13 +16,14 @@ function vibrate(p){if(vibrationOn&&navigator.vibrate)try{navigator.vibrate(p)}c
 function save(){storage.set("chappyRiderCoins",wallet);storage.set("chappyRiderUnlocked",JSON.stringify(unlocked));storage.set("chappyRiderBike",bike);storage.set("chappyRiderBest",best);garageUI()}
 function garageUI(){$("walletCoins").textContent=wallet;$("garageCoins").textContent=wallet;Object.keys(bikes).forEach(k=>{$(k+"Status").textContent=unlocked.includes(k)?(bike===k?"✓ 使用中":"選択する"):"🔒 未解放";$(btn[k]).classList.toggle("selected",bike===k)})}
 function hud(){$("distance").textContent=Math.floor(dist)+" m";$("score").textContent=Math.floor(score);$("walletCoins").textContent=wallet}
-function reset(){t=dist=score=0;speed=190;spawn=1;coinSpawn=1.2;obs=[];coins=[];got=0;p={x:76,y:F-38,vy:0,on:true,frame:0};hud()}
+function reset(){t=dist=score=0;speed=190;spawn=1;coinSpawn=1.2;obs=[];coins=[];got=0;jumpBuffer=0;p={x:76,y:F-38,vy:0,on:true,frame:0};hud()}
 function start(){stopLoop();reset();state="play";["titleScreen","garageScreen","gameOverScreen","pauseScreen"].forEach(id=>$(id).classList.add("hidden"));$("pauseBtn").classList.remove("hidden");last=performance.now();scheduleLoop()}
-function jump(){if(state==="play"&&p.on){p.vy=-485;p.on=false;sound(620,.07,"triangle");vibrate(18)}}
+function jump(){if(state==="play")jumpBuffer=.12}
+function performJump(){p.vy=-485;p.on=false;jumpBuffer=0;sound(620,.07,"triangle");vibrate(18)}
 function over(){if(state!=="play")return;state="over";sound(150,.22,"sawtooth",.06);vibrate([70,35,100]);$("pauseBtn").classList.add("hidden");best=Math.max(best,Math.floor(score));save();$("bestScore").textContent=best;$("finalScore").textContent=Math.floor(score);$("finalDistance").textContent=Math.floor(dist)+" m";$("finalBest").textContent=best;$("runCoins").textContent=got;$("finalCoins").textContent=wallet;$("gameOverScreen").classList.remove("hidden")}
 function obstacle(){let r=Math.random(),type=r<.55?"cone":r<.78?"hole":"barrier",d=type==="cone"?[22,30]:type==="hole"?[42,12]:[34,38];obs.push({x:W+15,y:F-d[1],w:d[0],h:d[1],type,passed:false})}
 function coinLine(){const n=Math.random()<.35?3:2,y=rnd(F-120,F-82);for(let i=0;i<n;i++)coins.push({x:W+12+i*27,y:y-(i===1?12:0),phase:rnd(0,6),taken:false})}
-function update(dt){t+=dt;dist+=speed*dt/10;score+=dt*10;speed=Math.min(315,190+t*1.35);p.vy+=1180*dt;p.y+=p.vy*dt;if(p.y>=F-38){p.y=F-38;p.vy=0;p.on=true}p.frame+=dt*12;spawn-=dt;if(spawn<=0){obstacle();let gap=Math.max(.9,1.55-t*.004);spawn=rnd(gap,gap+.55)}coinSpawn-=dt;if(coinSpawn<=0){coinLine();coinSpawn=rnd(1.5,2.4)}
+function update(dt){t+=dt;dist+=speed*dt/10;score+=dt*10;speed=Math.min(315,190+t*1.35);jumpBuffer=Math.max(0,jumpBuffer-dt);p.vy+=1180*dt;p.y+=p.vy*dt;if(p.y>=F-38){p.y=F-38;p.vy=0;p.on=true}if(jumpBuffer>0&&p.on)performJump();p.frame+=dt*12;spawn-=dt;if(spawn<=0){obstacle();let gap=Math.max(.9,1.55-t*.004);spawn=rnd(gap,gap+.55)}coinSpawn-=dt;if(coinSpawn<=0){coinLine();coinSpawn=rnd(1.5,2.4)}
 for(let o of obs){o.x-=speed*dt;const px=p.x+7,py=p.y+7,pw=34,ph=29;const overlapX=px<o.x+o.w-3&&px+pw>o.x+3;if(!o.passed&&o.x+o.w<p.x){o.passed=true;score+=50}if(o.type==="hole"){const holeX=px+pw>o.x+5&&px<o.x+o.w-5;if(holeX&&p.on&&p.y>=F-38){over();return}}else{const overlapY=py<o.y+o.h-2&&py+ph>o.y+4;if(overlapX&&overlapY){over();return}}}
 obs=obs.filter(o=>o.x>-70);for(let q of coins){q.x-=speed*dt;q.phase+=dt*5;if(!q.taken){const coinX=q.x,coinY=q.y+Math.sin(q.phase)*3;const playerCenterX=p.x+25,playerCenterY=p.y+18;const dx=playerCenterX-coinX,dy=playerCenterY-coinY;if(dx*dx+dy*dy<24*24){q.taken=true;got++;wallet++;score+=25;sound(920,.09,"sine",.05);vibrate(35);save()}}}coins=coins.filter(q=>q.x>-30&&!q.taken);hud()}
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
