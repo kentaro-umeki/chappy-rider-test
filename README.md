@@ -31,6 +31,10 @@ WebサーバーまたはGitHub Pagesなどに配置し、HTTPSでアクセスし
 
 `node tests/startup-smoke.test.js` で、モックブラウザ環境におけるゲーム初期化、主要ボタンのイベント登録、ゲーム開始後のフレーム更新、一時停止・再開・リトライ時のアニメーションループを確認します。実ブラウザ・実端末での表示や入力遅延の検証ではありません。
 
+## キーボード・バックグラウンド復帰テスト
+
+`node tests/keyboard-visibility.test.js` で、Space・上矢印によるジャンプ入力、Escによる一時停止・再開、ボタン操作中のキー入力保護、バックグラウンド移行時の停止と一時停止画面表示をモック環境で確認します。実機での画面復帰・OS挙動の検証を代替するものではありません。
+
 ## アプリ構成・参照整合性テスト
 
 `node tests/app-integrity.test.js` で、JavaScriptから参照するHTML要素ID、必須アセット、PWA manifest、アイコン、スクリプト・Service Worker登録を静的に確認します。JavaScriptの構文は `node --check js/main.js` で確認します。
