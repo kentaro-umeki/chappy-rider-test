@@ -29,8 +29,9 @@ assert.ok(manifest.icons.every(icon => fs.existsSync(icon.src.replace(/^\.\//, "
 
 assert.match(worker, /request\.method!=="GET"\|\|url\.origin!==self\.location\.origin/,
   "service worker must leave non-GET and cross-origin requests untouched");
-assert.match(worker, /request\.mode==="navigate"[\s\S]*caches\.match\("\.\/index\.html"\)/,
-  "offline navigation must fall back to the cached app shell");
+assert.ok(worker.includes('const fallbackUrl=new URL("./index.html",self.location.href||self.location.origin+"/").href;') &&
+  worker.includes("const fallback=await caches.match(fallbackUrl);"),
+  "offline navigation must resolve and use the cached app shell URL");
 assert.match(worker, /await self\.clients\.claim\(\)/,
   "activation must wait for clients.claim()");
 assert.match(worker, /key\.startsWith\("chappy-rider-"\)&&key!==CACHE/,
