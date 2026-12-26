@@ -86,7 +86,23 @@ g.fillStyle="#f2c29b";g.beginPath();g.arc(x+27,y+5+b,4,0,Math.PI*2);g.fill();
 g.fillStyle="#34465a";g.beginPath();g.arc(x+27,y+3+b,4.5,Math.PI,Math.PI*2);g.fill();
 g.strokeStyle="#2f78a5";g.lineWidth=4;g.beginPath();g.moveTo(x+22,y+13+b);g.lineTo(x+29,y+17+b);g.stroke();
 }
-function draw(){bg();for(let o of obs){if(o.type==="cone"){rect(o.x+4,o.y+5,14,15,"#f28b35");rect(o.x,o.y+26,22,4,"#6d4a3a")}else if(o.type==="barrier"){rect(o.x+3,o.y+5,28,7,"#f4e6c8");rect(o.x+6,o.y+5,6,7,"#e45b43");rect(o.x+18,o.y+5,6,7,"#e45b43");rect(o.x+7,o.y+12,4,22,"#8c654b");rect(o.x+24,o.y+12,4,22,"#8c654b")}else rect(o.x,o.y+4,o.w,o.h-4,"#26384b")}for(let q of coins){let y=q.y+Math.sin(q.phase)*3;g.fillStyle="#a9651d";g.beginPath();g.arc(q.x,y,10,0,7);g.fill();g.fillStyle="#ffd34e";g.beginPath();g.arc(q.x,y,8,0,7);g.fill();rect(q.x-2,y-5,4,10,"#fff0a3")}for(const q of particles){g.globalAlpha=Math.max(0,q.life/q.maxLife);g.fillStyle="#fff0a3";g.beginPath();g.arc(q.x,q.y,2.5,0,Math.PI*2);g.fill()}g.globalAlpha=1;player()}
+function drawObstacle(o){
+if(o.type==="cone"){
+  // Reflective traffic cone with a clear triangular silhouette.
+  g.fillStyle="#d96a27";g.beginPath();g.moveTo(o.x+11,o.y+2);g.lineTo(o.x+20,o.y+26);g.lineTo(o.x+2,o.y+26);g.closePath();g.fill();
+  g.fillStyle="#fff0d1";g.beginPath();g.moveTo(o.x+7,o.y+16);g.lineTo(o.x+16,o.y+16);g.lineTo(o.x+18,o.y+21);g.lineTo(o.x+5,o.y+21);g.closePath();g.fill();
+  rect(o.x,o.y+26,22,4,"#6d4a3a");
+}else if(o.type==="barrier"){
+  rect(o.x+3,o.y+5,28,7,"#f4e6c8");
+  for(let k=0;k<4;k++){g.fillStyle=k%2?"#f4e6c8":"#e45b43";g.beginPath();g.moveTo(o.x+4+k*7,o.y+5);g.lineTo(o.x+10+k*7,o.y+5);g.lineTo(o.x+7+k*7,o.y+12);g.lineTo(o.x+1+k*7,o.y+12);g.closePath();g.fill()}
+  rect(o.x+7,o.y+12,4,22,"#8c654b");rect(o.x+24,o.y+12,4,22,"#8c654b");
+}else{
+  // Dark recessed pit with a subtle inner edge.
+  rect(o.x,o.y+4,o.w,o.h-4,"#26384b");rect(o.x+4,o.y+6,o.w-8,3,"#172638");
+  rect(o.x+3,o.y+o.h-3,o.w-6,2,"#52667a");
+}
+}
+function draw(){bg();for(let o of obs)drawObstacle(o);for(let q of coins){let y=q.y+Math.sin(q.phase)*3;g.fillStyle="#a9651d";g.beginPath();g.arc(q.x,y,10,0,7);g.fill();g.fillStyle="#ffd34e";g.beginPath();g.arc(q.x,y,8,0,7);g.fill();rect(q.x-2,y-5,4,10,"#fff0a3")}for(const q of particles){g.globalAlpha=Math.max(0,q.life/q.maxLife);g.fillStyle="#fff0a3";g.beginPath();g.arc(q.x,q.y,2.5,0,Math.PI*2);g.fill()}g.globalAlpha=1;player()}
 function scheduleLoop(){if(state==="play"&&!rafId)rafId=requestAnimationFrame(loop)}
 function stopLoop(){if(rafId){cancelAnimationFrame(rafId);rafId=0}}
 function loop(now){rafId=0;if(state!=="play")return;let dt=Math.min((now-last)/1000,.035);last=now;update(dt);draw();scheduleLoop()}
