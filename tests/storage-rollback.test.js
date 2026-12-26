@@ -6,12 +6,12 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync("js/main.js", "utf8");
 const saveStart = source.indexOf("function save(){");
-const saveEnd = source.indexOf("\\nfunction garageUI", saveStart);
+const saveEnd = source.indexOf("\nfunction garageUI", saveStart);
 assert.ok(saveStart >= 0 && saveEnd > saveStart, "save function must exist");
 const saveSource = source.slice(saveStart, saveEnd);
-assert.match(saveSource, /attempted\\.push\\(entry\\);if\\(!storage\\.set\\(entry\\.key,entry\\.value\\)\\)/,
+assert.match(saveSource, /attempted\.push\(entry\);if\(!storage\.set\(entry\.key,entry\.value\)\)/,
   "each attempted write must enter the rollback list before verification");
-assert.match(saveSource, /for\\(const item of attempted\\.reverse\\(\\)\\)/,
+assert.match(saveSource, /for\(const item of attempted\.reverse\(\)\)/,
   "rollback must include the failed verification item");
 
 // Execute the actual production save() function against a controlled storage
@@ -50,7 +50,7 @@ const context = {
   best: 120,
   garageUI() {}
 };
-const saved = vm.runInNewContext(saveSource + "\\nsave();", context);
+const saved = vm.runInNewContext(saveSource + "\nsave();", context);
 assert.equal(saved, false, "save must report a failed verification");
 assert.deepEqual([...values.entries()], [...original.entries()],
   "all persisted values must return to their pre-save state");
