@@ -1,0 +1,26 @@
+name: CHAPPY RIDER regression tests
+
+on:
+  push:
+    branches:
+      - test-v2.3.2
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run storage rollback regression
+        run: node tests/storage-rollback.test.js
+      - name: Run game balance regression
+        run: node tests/game-balance.test.js
+      - name: Run responsive and accessibility source checks
+        run: node tests/responsive-accessibility.test.js
