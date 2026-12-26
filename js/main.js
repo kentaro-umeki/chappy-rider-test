@@ -38,6 +38,18 @@ g.strokeStyle="#172b3e";g.lineWidth=mtb?5:road?2.5:3;
 g.beginPath();g.arc(rear,cy,tire,0,Math.PI*2);g.arc(front,cy,tire,0,Math.PI*2);g.stroke();
 g.strokeStyle=mtb?"#c8d2dc":"#dce8ef";g.lineWidth=mtb?1.5:1;
 g.beginPath();g.arc(rear,cy,tire-3,0,Math.PI*2);g.arc(front,cy,tire-3,0,Math.PI*2);g.stroke();
+// Rotating wheel spokes make forward motion visible.
+g.strokeStyle="#dce8ef";g.lineWidth=1;
+const wheelAngle=t*speed*.035;
+for(const wx of [rear,front]){
+  g.beginPath();
+  for(let k=0;k<4;k++){
+    const a=wheelAngle+k*Math.PI/2;
+    g.moveTo(wx+Math.cos(a)*2,cy+Math.sin(a)*2);
+    g.lineTo(wx+Math.cos(a)*(tire-2),cy+Math.sin(a)*(tire-2));
+  }
+  g.stroke();
+}
 // Frame geometry
 const seat={x:x+19,y:y+17+b},crank={x:x+27,y:y+29+b},head={x:x+32,y:y+15+b};
 g.strokeStyle=style.color;g.lineWidth=mtb?4:road?2.4:3.2;
@@ -60,8 +72,15 @@ g.beginPath();g.moveTo(head.x+1,head.y+1);g.lineTo(front-2,cy-1);g.stroke();
 g.strokeStyle="#172b3e";g.lineWidth=1.5;
 for(let a=0;a<8;a++){let ang=a*Math.PI/4;g.beginPath();g.moveTo(rear+Math.cos(ang)*8,cy+Math.sin(ang)*8);g.lineTo(rear+Math.cos(ang)*11,cy+Math.sin(ang)*11);g.moveTo(front+Math.cos(ang)*8,cy+Math.sin(ang)*8);g.lineTo(front+Math.cos(ang)*11,cy+Math.sin(ang)*11);g.stroke()}
 }
-// Rider
+// Rider: alternate the legs while pedaling on the ground.
+const pedalPhase=p.on?Math.sin(p.frame*1.8):0;
+const pedalLift=p.on?Math.cos(p.frame*1.8):0;
 g.strokeStyle="#263e58";g.lineWidth=3;
+g.beginPath();
+g.moveTo(x+23,y+18+b);g.lineTo(x+20+pedalPhase*2,y+25+b+pedalLift*1.5);g.lineTo(crank.x+pedalPhase*2,crank.y+pedalLift*1.5);
+g.moveTo(x+25,y+18+b);g.lineTo(x+28-pedalPhase*2,y+25+b-pedalLift*1.5);g.lineTo(crank.x-pedalPhase*2,crank.y-pedalLift*1.5);
+g.stroke();
+// Upper body
 g.beginPath();g.moveTo(x+24,y+11+b);g.lineTo(x+20,y+19+b);g.lineTo(x+28,y+23+b);g.stroke();
 g.fillStyle="#f2c29b";g.beginPath();g.arc(x+27,y+5+b,4,0,Math.PI*2);g.fill();
 g.fillStyle="#34465a";g.beginPath();g.arc(x+27,y+3+b,4.5,Math.PI,Math.PI*2);g.fill();
