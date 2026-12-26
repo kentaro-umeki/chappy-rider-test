@@ -64,7 +64,7 @@ const vm = require("node:vm");
   await installPromise;
   assert.deepEqual(Array.from(cache.precached), [
     "./", "./index.html", "./style.css", "./manifest.json",
-    "./js/main.js", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
+    "./js/main.js", "./js/collision.js", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
   ], "install should precache the complete app shell");
 
   let activatePromise;
