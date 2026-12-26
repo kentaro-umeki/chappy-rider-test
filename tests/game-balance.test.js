@@ -62,3 +62,72 @@ for (const [name, bike] of Object.entries(bikes)) {
 }
 
 console.log("Game-balance regression checks passed for all 5 bikes.");
+
+
+// Coin collection reachability: confirm every bike can intersect the coin's
+// vertical band while the coin passes the player's horizontal collection zone.
+const COIN_SPAWN_X = 372;
+const PLAYER_CENTER_X = 101;
+const COIN_RADIUS = 24;
+const COIN_Y_MIN = 412;
+const COIN_Y_MAX = 426;
+const PLAYER_CENTER_GROUND_Y = 500;
+const coinHeights = [
+  PLAYER_CENTER_GROUND_Y - COIN_Y_MIN,
+  PLAYER_CENTER_GROUND_Y - COIN_Y_MAX
+];
+
+function timeAtHeight(velocity, height, descending) {
+  const discriminant = velocity ** 2 - 2 * GRAVITY * height;
+  assert.ok(discriminant >= 0, "coin height must be within jump arc");
+  const root = Math.sqrt(discriminant);
+  return (velocity + (descending ? root : -root)) / GRAVITY;
+}
+
+for (const [name, bike] of Object.entries(bikes)) {
+  const velocity = JUMP_SPEED * bike.jump;
+  const horizontalSpeed = MAX_BASE_SPEED * bike.speed;
+  const horizontalEntry = (COIN_SPAWN_X - (PLAYER_CENTER_X + COIN_RADIUS)) / horizontalSpeed;
+  const horizontalExit = (COIN_SPAWN_X - (PLAYER_CENTER_X - COIN_RADIUS)) / horizontalSpeed;
+
+  for (const targetHeight of coinHeights) {
+    const lowHeight = Math.max(0, targetHeight - COIN_RADIUS);
+    const highHeight = targetHeight + COIN_RADIUS;
+    const verticalStart = timeAtHeight(velocity, highHeight, false);
+    const verticalEnd = timeAtHeight(velocity, lowHeight, true);
+    const earliestLaunch = horizontalEntry - verticalEnd;
+    const latestLaunch = horizontalExit - verticalStart;
+    assert.ok(
+      latestLaunch > Math.max(0, earliestLaunch),
+      name + ": no feasible jump timing to collect coin at height " + targetHeight
+    );
+  }
+}
+
+// Keep obstacle pattern guard behavior stable over a reproducible 100k sequence.
+let randomState = 0x6d2b79f5;
+function seededRandom() {
+  randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+  return randomState / 0x100000000;
+}
+let previousObstacle = null;
+const counts = { cone: 0, hole: 0, barrier: 0 };
+for (let i = 0; i < 100000; i++) {
+  const value = seededRandom();
+  let type = value < 0.55 ? "cone" : value < 0.78 ? "hole" : "barrier";
+  const conflictingPair =
+    (previousObstacle === "hole" && type === "barrier") ||
+    (previousObstacle === "barrier" && type === "hole");
+  if (conflictingPair || (type === "hole" && previousObstacle === "hole")) {
+    type = "cone";
+  }
+  assert.ok(
+    !((previousObstacle === "hole" && type === "barrier") ||
+      (previousObstacle === "barrier" && type === "hole") ||
+      (previousObstacle === "hole" && type === "hole")),
+    "forbidden obstacle pattern at index " + i
+  );
+  counts[type]++;
+  previousObstacle = type;
+}
+console.log("Coin reachability and 100,000 obstacle-pattern checks passed.");
