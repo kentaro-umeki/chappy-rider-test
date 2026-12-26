@@ -102,7 +102,17 @@ if(o.type==="cone"){
   rect(o.x+3,o.y+o.h-3,o.w-6,2,"#52667a");
 }
 }
-function draw(){bg();for(let o of obs)drawObstacle(o);for(let q of coins){let y=q.y+Math.sin(q.phase)*3;g.fillStyle="#a9651d";g.beginPath();g.arc(q.x,y,10,0,7);g.fill();g.fillStyle="#ffd34e";g.beginPath();g.arc(q.x,y,8,0,7);g.fill();rect(q.x-2,y-5,4,10,"#fff0a3")}for(const q of particles){g.globalAlpha=Math.max(0,q.life/q.maxLife);g.fillStyle="#fff0a3";g.beginPath();g.arc(q.x,q.y,2.5,0,Math.PI*2);g.fill()}g.globalAlpha=1;player()}
+function draw(){bg();for(let o of obs)drawObstacle(o);for(let q of coins){
+  const y=q.y+Math.sin(q.phase)*3;
+  const pulse=1+Math.sin(q.phase*1.7)*.08;
+  const spin=Math.max(.22,Math.abs(Math.cos(q.phase*.8)));
+  g.globalAlpha=.18+(.08*(1+Math.sin(q.phase*1.7)));
+  g.fillStyle="#fff0a3";g.beginPath();g.arc(q.x,y,13*pulse,0,Math.PI*2);g.fill();
+  g.globalAlpha=1;
+  g.fillStyle="#a9651d";g.beginPath();g.ellipse(q.x,y,10*pulse*spin,10*pulse,0,0,Math.PI*2);g.fill();
+  g.fillStyle="#ffd34e";g.beginPath();g.ellipse(q.x,y,8*pulse*spin,8*pulse,0,0,Math.PI*2);g.fill();
+  if(spin>.55){g.fillStyle="#fff0a3";rect(q.x-1.5,y-5,3,10)}
+}for(const q of particles){g.globalAlpha=Math.max(0,q.life/q.maxLife);g.fillStyle="#fff0a3";g.beginPath();g.arc(q.x,q.y,2.5,0,Math.PI*2);g.fill()}g.globalAlpha=1;player()}
 function scheduleLoop(){if(state==="play"&&!rafId)rafId=requestAnimationFrame(loop)}
 function stopLoop(){if(rafId){cancelAnimationFrame(rafId);rafId=0}}
 function loop(now){rafId=0;if(state!=="play")return;let dt=Math.min((now-last)/1000,.035);last=now;update(dt);draw();scheduleLoop()}
