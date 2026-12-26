@@ -62,7 +62,7 @@ const vm = require("node:vm");
   listeners.install({ waitUntil(promise) { installPromise = promise; } });
   assert.equal(skipWaitingCalled, true, "install should request immediate activation");
   await installPromise;
-  assert.deepEqual(cache.precached, [
+  assert.deepEqual(Array.from(cache.precached), [
     "./", "./index.html", "./style.css", "./manifest.json",
     "./js/main.js", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"
   ], "install should precache the complete app shell");
