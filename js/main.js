@@ -80,8 +80,14 @@ g.beginPath();
 g.moveTo(x+23,y+18+b);g.lineTo(x+20+pedalPhase*2,y+25+b+pedalLift*1.5);g.lineTo(crank.x+pedalPhase*2,crank.y+pedalLift*1.5);
 g.moveTo(x+25,y+18+b);g.lineTo(x+28-pedalPhase*2,y+25+b-pedalLift*1.5);g.lineTo(crank.x-pedalPhase*2,crank.y-pedalLift*1.5);
 g.stroke();
-// Upper body
-g.beginPath();g.moveTo(x+24,y+11+b);g.lineTo(x+20,y+19+b);g.lineTo(x+28,y+23+b);g.stroke();
+// Upper body tilts forward while riding and tucks slightly during a jump.
+const airborne=p.on?0:Math.min(1,Math.abs(p.vy)/485);
+const lean=airborne*2.2;
+g.beginPath();
+g.moveTo(x+24,y+11+b);
+g.lineTo(x+20+lean,y+19+b);
+g.lineTo(x+28+lean,y+23+b);
+g.stroke();
 g.fillStyle="#f2c29b";g.beginPath();g.arc(x+27,y+5+b,4,0,Math.PI*2);g.fill();
 g.fillStyle="#34465a";g.beginPath();g.arc(x+27,y+3+b,4.5,Math.PI,Math.PI*2);g.fill();
 g.strokeStyle="#2f78a5";g.lineWidth=4;g.beginPath();g.moveTo(x+22,y+13+b);g.lineTo(x+29,y+17+b);g.stroke();
