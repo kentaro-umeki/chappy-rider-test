@@ -5,10 +5,11 @@ const btn={red:"bikeRed",blue:"bikeBlue",green:"bikeGreen",mtb:"bikeMtb",road:"b
 let state="title",last=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],got=0;
 const storage={get(key,fallback=null){try{const value=window.localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}},set(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}};
 let muted=storage.get("chappyRiderMuted")==="true",audioCtx=null,vibrationOn=storage.get("chappyRiderVibration")!=="false";
-let best=+(storage.get("chappyRiderBest","0")||0),wallet=+(storage.get("chappyRiderCoins","0")||0),unlocked;
+const savedNumber=(key,fallback=0)=>{const n=Number(storage.get(key,String(fallback)));return Number.isFinite(n)&&n>=0?Math.floor(n):fallback};
+let best=savedNumber("chappyRiderBest"),wallet=savedNumber("chappyRiderCoins"),unlocked;
 try{unlocked=JSON.parse(storage.get("chappyRiderUnlocked",'["red"]'))}catch(e){unlocked=["red"]}
-if(!Array.isArray(unlocked))unlocked=["red"];if(!unlocked.includes("red"))unlocked.push("red");
-let bike=storage.get("chappyRiderBike","red")||"red";if(!bikes[bike]||!unlocked.includes(bike))bike="red";
+if(!Array.isArray(unlocked))unlocked=["red"];unlocked=[...new Set(unlocked.filter(k=>Object.prototype.hasOwnProperty.call(bikes,k)))];if(!unlocked.includes("red"))unlocked.unshift("red");
+let bike=storage.get("chappyRiderBike","red")||"red";if(!Object.prototype.hasOwnProperty.call(bikes,bike)||!unlocked.includes(bike))bike="red";
 let p={x:76,y:F-38,vy:0,on:true,frame:0};const rnd=(a,b)=>a+Math.random()*(b-a);
 function sound(f=440,d=.08,type="sine",v=.045){if(muted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==="suspended")audioCtx.resume();const o=audioCtx.createOscillator(),a=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(f,audioCtx.currentTime);a.gain.setValueAtTime(v,audioCtx.currentTime);a.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(a);a.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
 function vibrate(p){if(vibrationOn&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
