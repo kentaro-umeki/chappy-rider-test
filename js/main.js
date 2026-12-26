@@ -32,6 +32,13 @@ function player(){
 let x=p.x,y=p.y,b=p.on?Math.sin(p.frame)*1.5:0,style=bikes[bike];
 const rear=x+10,front=x+40,cy=y+30+b,mtb=bike==="mtb",road=bike==="road";
 const tire=mtb?10:road?5:8;
+// Ground shadow tracks jump height to make airtime easier to read.
+const jumpHeight=Math.max(0,(F-38)-y);
+const shadowScale=Math.max(.38,1-jumpHeight/150);
+g.globalAlpha=Math.max(.12,.32-jumpHeight/420);
+g.fillStyle="#26384b";g.beginPath();
+g.ellipse(x+25,F-7,19*shadowScale,4*shadowScale,0,0,Math.PI*2);g.fill();
+g.globalAlpha=1;
 g.lineCap="round";g.lineJoin="round";
 // Tires and rims
 g.strokeStyle="#172b3e";g.lineWidth=mtb?5:road?2.5:3;
