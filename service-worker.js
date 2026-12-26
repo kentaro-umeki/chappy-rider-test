@@ -1,5 +1,5 @@
-const CACHE="chappy-rider-v2.6.6";
-const FILES=["./","./index.html","./style.css","./manifest.json","./js/main.js","./assets/icons/icon-192.png","./assets/icons/icon-512.png"];
+const CACHE="chappy-rider-v2.6.7";
+const FILES=["./","./index.html","./style.css","./manifest.json","./js/main.js","./js/collision.js","./assets/icons/icon-192.png","./assets/icons/icon-512.png"];
 
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
