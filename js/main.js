@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const c=document.getElementById("game"),g=c.getContext("2d",{alpha:false}),$=id=>document.getElementById(id),W=360,F=520;
-const bikes={red:{color:"#e95f45",price:0,speed:1,jump:1,handling:1},blue:{color:"#4c9ee8",price:30,speed:1.04,jump:.98,handling:1},green:{color:"#59b86b",price:60,speed:.98,jump:1.05,handling:1},mtb:{color:"#f0a83c",price:90,speed:.94,jump:1.12,handling:1},road:{color:"#d9e5ef",price:120,speed:1.1,jump:.94,handling:1}};
+const bikes={red:{color:"#e95f45",price:0,speed:1,jump:1,detail:"標準性能"},blue:{color:"#4c9ee8",price:30,speed:1.04,jump:.98,detail:"速度+4%"},green:{color:"#59b86b",price:60,speed:.98,jump:1.05,detail:"ジャンプ力+5%"},mtb:{color:"#f0a83c",price:90,speed:.94,jump:1.12,detail:"速度-6%・ジャンプ力+12%"},road:{color:"#d9e5ef",price:120,speed:1.1,jump:.94,detail:"速度+10%・ジャンプ力-6%"}};
 const btn={red:"bikeRed",blue:"bikeBlue",green:"bikeGreen",mtb:"bikeMtb",road:"bikeRoad"};
 let state="title",last=0,rafId=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],particles=[],got=0,jumpBuffer=0;
 const storage={get(key,fallback=null){try{const value=window.localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}},set(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}};
@@ -14,7 +14,7 @@ let p={x:76,y:F-38,vy:0,on:true,frame:0};const rnd=(a,b)=>a+Math.random()*(b-a);
 function sound(f=440,d=.08,type="sine",v=.045){if(muted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==="suspended")audioCtx.resume();const o=audioCtx.createOscillator(),a=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(f,audioCtx.currentTime);a.gain.setValueAtTime(v,audioCtx.currentTime);a.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(a);a.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
 function vibrate(p){if(vibrationOn&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 function save(){storage.set("chappyRiderCoins",wallet);storage.set("chappyRiderUnlocked",JSON.stringify(unlocked));storage.set("chappyRiderBike",bike);storage.set("chappyRiderBest",best);garageUI()}
-function garageUI(){$("walletCoins").textContent=wallet;$("garageCoins").textContent=wallet;Object.keys(bikes).forEach(k=>{$(k+"Status").textContent=unlocked.includes(k)?(bike===k?"✓ 使用中":"選択する"):"🔒 未解放";$(btn[k]).classList.toggle("selected",bike===k)})}
+function garageUI(){$("walletCoins").textContent=wallet;$("garageCoins").textContent=wallet;Object.keys(bikes).forEach(k=>{$(k+"Status").textContent=(unlocked.includes(k)?(bike===k?"✓ 使用中":"選択する"):"🔒 未解放")+" · "+bikes[k].detail;$(btn[k]).classList.toggle("selected",bike===k)})}
 function hud(){$("distance").textContent=Math.floor(dist)+" m";$("score").textContent=Math.floor(score);$("walletCoins").textContent=wallet}
 function reset(){t=dist=score=0;speed=190;spawn=1;coinSpawn=1.2;obs=[];coins=[];particles=[];got=0;jumpBuffer=0;p={x:76,y:F-38,vy:0,on:true,frame:0};hud()}
 function start(){stopLoop();reset();state="play";["titleScreen","garageScreen","gameOverScreen","pauseScreen"].forEach(id=>$(id).classList.add("hidden"));$("pauseBtn").classList.remove("hidden");last=performance.now();scheduleLoop()}
