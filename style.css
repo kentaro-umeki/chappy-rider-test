@@ -2,3 +2,8 @@
 /* Keyboard focus and pressed-state feedback for accessible controls. */
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button:active{transform:translateY(1px)}
+
+/* Short, reduced-motion-aware result transition. */
+#gameOverScreen:not(.hidden) .panel{animation:result-pop .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes result-pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#gameOverScreen:not(.hidden) .panel{animation:none}}
