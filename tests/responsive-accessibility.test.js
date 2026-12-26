@@ -36,7 +36,7 @@ assert.ok(css.includes("min-width:40px;min-height:40px"),
 assert.ok(game.includes("pointerdown"), "touch/pointer jump input must exist");
 assert.ok(game.includes("keydown"), "keyboard input must exist");
 assert.ok(game.includes("visibilitychange"), "tab visibility pause handling must exist");
-assert.ok(serviceWorker.includes('const CACHE="chappy-rider-v2.6.5"'),
-  "service worker cache version must match v2.6.5");
+assert.ok(serviceWorker.includes('const CACHE="chappy-rider-v2.6.6"'),
+  "service worker cache version must match v2.6.6");
 
 console.log("Responsive and accessibility source checks passed.");
