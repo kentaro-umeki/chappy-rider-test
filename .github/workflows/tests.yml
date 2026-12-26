@@ -32,6 +32,8 @@ jobs:
         run: node tests/storage-rollback.test.js
       - name: Run game balance regression
         run: node tests/game-balance.test.js
+      - name: Run collision geometry regression checks
+        run: node tests/game-collision.test.js
       - name: Run responsive and accessibility source checks
         run: node tests/responsive-accessibility.test.js
       - name: Run PWA and offline resource checks
