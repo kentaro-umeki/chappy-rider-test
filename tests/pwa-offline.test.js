@@ -8,7 +8,7 @@ const html = fs.readFileSync("index.html", "utf8");
 const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
 const cacheMatch = worker.match(/const CACHE="([^"]+)"/);
 assert.ok(cacheMatch, "service worker cache name must exist");
-assert.ok(cacheMatch[1].endsWith("v2.6.6"), "cache must use current version");
+assert.ok(cacheMatch[1].endsWith("v2.6.7"), "cache must use current version");
 
 const fileList = worker.match(/const FILES=\[([^\]]*)\]/);
 assert.ok(fileList, "precache file list must exist");
