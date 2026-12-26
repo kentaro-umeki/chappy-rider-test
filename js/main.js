@@ -70,8 +70,13 @@ function garage(from){state="garage";$("pauseBtn").classList.add("hidden");$("ti
 function pause(){if(state==="play"){state="paused";$("pauseScreen").classList.remove("hidden")}else if(state==="paused"){state="play";$("pauseScreen").classList.add("hidden");last=performance.now();requestAnimationFrame(loop)}}
 function choose(k){let d=bikes[k];if(!unlocked.includes(k)){if(wallet<d.price){$("garageMessage").textContent="あと"+(d.price-wallet)+"コイン必要だよ！";return}wallet-=d.price;unlocked.push(k);$("garageMessage").textContent=k.toUpperCase()+"を解放したよ！"}else $("garageMessage").textContent=k.toUpperCase()+"を選択したよ！";bike=k;save();draw()}
 c.addEventListener("pointerdown",e=>{e.preventDefault();jump()},{passive:false});
-$("soundBtn").onclick=()=>{muted=!muted;localStorage.setItem("chappyRiderMuted",String(muted));$("soundBtn").textContent=muted?"🔇":"🔊";if(!muted)sound(700,.07)};
-$("vibeBtn").onclick=()=>{vibrationOn=!vibrationOn;localStorage.setItem("chappyRiderVibration",String(vibrationOn));$("vibeBtn").textContent=vibrationOn?"📳":"📴";if(vibrationOn)vibrate(25)};
+// Restore saved audio and vibration preferences in the controls on startup.
+$("soundBtn").textContent=muted?"🔇":"🔊";
+$("soundBtn").setAttribute("aria-label",muted?"効果音をオンにする":"効果音をオフにする");
+$("vibeBtn").textContent=vibrationOn?"📳":"📴";
+$("vibeBtn").setAttribute("aria-label",vibrationOn?"振動をオフにする":"振動をオンにする");
+$("soundBtn").onclick=()=>{muted=!muted;localStorage.setItem("chappyRiderMuted",String(muted));$("soundBtn").textContent=muted?"🔇":"🔊";$("soundBtn").setAttribute("aria-label",muted?"効果音をオンにする":"効果音をオフにする");if(!muted)sound(700,.07)};
+$("vibeBtn").onclick=()=>{vibrationOn=!vibrationOn;localStorage.setItem("chappyRiderVibration",String(vibrationOn));$("vibeBtn").textContent=vibrationOn?"📳":"📴";$("vibeBtn").setAttribute("aria-label",vibrationOn?"振動をオフにする":"振動をオンにする");if(vibrationOn)vibrate(25)};
 $("pauseBtn").onclick=pause;$("resumeBtn").onclick=pause;$("pauseTitleBtn").onclick=()=>{$("pauseScreen").classList.add("hidden");$("pauseBtn").classList.add("hidden");state="title";reset();$("titleScreen").classList.remove("hidden");draw()};
 document.addEventListener("keydown",e=>{if(e.code==="Escape"){e.preventDefault();pause()}else if(e.code==="Space"||e.code==="ArrowUp"){if(state==="play"){e.preventDefault();jump()}else if(state==="title"){e.preventDefault();start()}else if(state==="paused"){e.preventDefault();pause()}}});
 $("startBtn").onclick=start;$("retryBtn").onclick=start;$("garageBtn").onclick=()=>garage("title");$("resultGarageBtn").onclick=()=>garage("result");
