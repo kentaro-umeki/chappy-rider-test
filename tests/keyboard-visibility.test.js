@@ -9,8 +9,9 @@ const source = fs.readFileSync("js/main.js", "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 
 class FakeElement {
-  constructor(id) {
+  constructor(id, tagName) {
     this.id = id;
+    this.tagName = tagName.toUpperCase();
     this.textContent = "";
     this.dataset = {};
     this.attributes = {};
@@ -32,7 +33,9 @@ class FakeElement {
     (this.listeners[type] ||= []).push(callback);
   }
   setAttribute(name, value) { this.attributes[name] = value; }
-  closest() { return null; }
+  closest(selector) {
+    return selector.split(",").some(name => name.trim().toUpperCase() === this.tagName) ? this : null;
+  }
   getContext() {
     return new Proxy({}, {
       get(target, key) {
@@ -44,7 +47,11 @@ class FakeElement {
   }
 }
 
-const elements = new Map(ids.map(id => [id, new FakeElement(id)]));
+const elements = new Map(ids.map(id => {
+  const match = html.match(new RegExp("<([a-zA-Z0-9]+)[^>]*\\bid=\"" + id + "\""));
+  assert.ok(match, "HTML tag must be found for " + id);
+  return [id, new FakeElement(id, match[1])];
+}));
 const docEvents = {};
 const document = {
   hidden: false,
