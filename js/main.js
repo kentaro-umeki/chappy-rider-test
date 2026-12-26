@@ -5,7 +5,7 @@ const btn={red:"bikeRed",blue:"bikeBlue",green:"bikeGreen",mtb:"bikeMtb",road:"b
 let state="title",last=0,rafId=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,lastObstacleType=null,obs=[],coins=[],particles=[],got=0,jumpBuffer=0;
 const storage={get(key,fallback=null){try{const value=window.localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}},set(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}};
 let muted=storage.get("chappyRiderMuted")==="true",audioCtx=null,vibrationOn=storage.get("chappyRiderVibration")!=="false";
-const savedNumber=(key,fallback=0)=>{const n=Number(storage.get(key,String(fallback)));return Number.isFinite(n)&&n>=0?Math.floor(n):fallback};
+const savedNumber=(key,fallback=0)=>{const n=Number(storage.get(key,String(fallback))),value=Math.floor(n);return Number.isSafeInteger(value)&&value>=0?value:fallback};
 let best=savedNumber("chappyRiderBest"),wallet=savedNumber("chappyRiderCoins"),unlocked;
 try{unlocked=JSON.parse(storage.get("chappyRiderUnlocked",'["red"]'))}catch(e){unlocked=["red"]}
 if(!Array.isArray(unlocked))unlocked=["red"];unlocked=[...new Set(unlocked.filter(k=>Object.prototype.hasOwnProperty.call(bikes,k)))];if(!unlocked.includes("red"))unlocked.unshift("red");
