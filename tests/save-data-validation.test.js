@@ -66,8 +66,8 @@ assert.equal(elements.get("redStatus").textContent.startsWith("✓ 使用中"), 
   "corrupt unlock JSON must safely fall back to the free red bike");
 assert.equal(elements.get("walletCoins").textContent, 0,
   "negative coin values must be rejected");
-assert.equal(elements.get("bestScore").textContent, 0,
-  "fractional best scores must be rejected");
+assert.equal(elements.get("bestScore").textContent, 12,
+  "fractional best scores must be floored to a whole number");
 
 elements = boot({
   chappyRiderUnlocked: '{"red":true,"road":true}',
