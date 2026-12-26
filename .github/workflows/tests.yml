@@ -18,6 +18,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check js/main.js
+      - name: Run application integrity checks
+        run: node tests/app-integrity.test.js
       - name: Run storage rollback regression
         run: node tests/storage-rollback.test.js
       - name: Run game balance regression
