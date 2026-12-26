@@ -15,7 +15,7 @@ assert.ok(fileList, "precache file list must exist");
 const files = [...fileList[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
 assert.ok(files.length > 0, "precache list must not be empty");
 for (const file of files) {
-  const localPath = file.replace(/^\.\//, "");
+  const localPath = file.replace(/^\.\//, "") || ".";
   assert.ok(fs.existsSync(localPath), "precache resource must exist: " + file);
 }
 
