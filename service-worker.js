@@ -1,4 +1,4 @@
-const CACHE="chappy-rider-v2.6.5";
+const CACHE="chappy-rider-v2.6.6";
 const FILES=["./","./index.html","./style.css","./manifest.json","./js/main.js","./assets/icons/icon-192.png","./assets/icons/icon-512.png"];
 
 self.addEventListener("install",event=>{
@@ -7,12 +7,13 @@ self.addEventListener("install",event=>{
 });
 
 self.addEventListener("activate",event=>{
-  event.waitUntil(
-    caches.keys().then(keys=>Promise.all(
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(
       keys.filter(key=>key.startsWith("chappy-rider-")&&key!==CACHE).map(key=>caches.delete(key))
-    ))
-  );
-  self.clients.claim();
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch",event=>{
