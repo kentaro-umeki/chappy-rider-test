@@ -18,7 +18,7 @@ function garageUI(){$("walletCoins").textContent=wallet;$("garageCoins").textCon
 function hud(){$("distance").textContent=Math.floor(dist)+" m";$("score").textContent=Math.floor(score);$("walletCoins").textContent=wallet}
 function reset(){t=dist=score=0;speed=190;spawn=1;coinSpawn=1.2;obs=[];coins=[];got=0;jumpBuffer=0;p={x:76,y:F-38,vy:0,on:true,frame:0};hud()}
 function start(){stopLoop();reset();state="play";["titleScreen","garageScreen","gameOverScreen","pauseScreen"].forEach(id=>$(id).classList.add("hidden"));$("pauseBtn").classList.remove("hidden");last=performance.now();scheduleLoop()}
-function jump(){if(state==="play")jumpBuffer=.12}
+function jump(){if(state==="play")jumpBuffer=.16}
 function performJump(){p.vy=-485;p.on=false;jumpBuffer=0;sound(620,.07,"triangle");vibrate(18)}
 function over(){if(state!=="play")return;state="over";sound(150,.22,"sawtooth",.06);vibrate([70,35,100]);$("pauseBtn").classList.add("hidden");best=Math.max(best,Math.floor(score));save();$("bestScore").textContent=best;$("finalScore").textContent=Math.floor(score);$("finalDistance").textContent=Math.floor(dist)+" m";$("finalBest").textContent=best;$("runCoins").textContent=got;$("finalCoins").textContent=wallet;$("gameOverScreen").classList.remove("hidden")}
 function obstacle(){let r=Math.random(),type=r<.55?"cone":r<.78?"hole":"barrier",d=type==="cone"?[22,30]:type==="hole"?[42,12]:[34,38];obs.push({x:W+15,y:F-d[1],w:d[0],h:d[1],type,passed:false})}
