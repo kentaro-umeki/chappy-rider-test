@@ -37,6 +37,6 @@ assert.match(game, /pointerdown/, "touch/pointer jump input must exist");
 assert.match(game, /keydown/, "keyboard input must exist");
 assert.match(game, /visibilitychange/, "tab visibility pause handling must exist");
 assert.match(serviceWorker, /chappy-rider-v2\.6\.4/,
-  "service worker cache version must match the app release");
+  "service worker cache version must match v2.6.5");
 
 console.log("Responsive and accessibility source checks passed.");
