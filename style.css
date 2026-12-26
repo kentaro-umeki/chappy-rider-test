@@ -14,3 +14,7 @@ button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){.new-record{animation:none}}
 
 .save-warning{margin:0 0 10px;padding:8px;border:1px solid #e5a34b;border-radius:8px;color:#ffd69a;background:#4b321b;font-size:11px;line-height:1.5}
+
+
+/* Make the keyboard-operable game canvas visibly focusable. */
+#game:focus-visible{outline:3px solid #fff;outline-offset:-5px}
