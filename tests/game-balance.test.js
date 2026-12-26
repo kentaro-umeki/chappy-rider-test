@@ -92,7 +92,8 @@ for (const [name, bike] of Object.entries(bikes)) {
 
   for (const targetHeight of coinHeights) {
     const lowHeight = Math.max(0, targetHeight - COIN_RADIUS);
-    const highHeight = targetHeight + COIN_RADIUS;
+    const maximumJumpHeight = (velocity ** 2) / (2 * GRAVITY);
+    const highHeight = Math.min(targetHeight + COIN_RADIUS, maximumJumpHeight - 0.01);
     const verticalStart = timeAtHeight(velocity, highHeight, false);
     const verticalEnd = timeAtHeight(velocity, lowHeight, true);
     const earliestLaunch = horizontalEntry - verticalEnd;
