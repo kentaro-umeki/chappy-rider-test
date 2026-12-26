@@ -39,7 +39,8 @@ self.addEventListener("fetch",event=>{
       return response;
     }catch(error){
       if(request.mode==="navigate"){
-        const fallback=await caches.match("./index.html");
+        const fallbackUrl=new URL("./index.html",self.location.href||self.location.origin+"/").href;
+        const fallback=await caches.match(fallbackUrl);
         if(fallback)return fallback;
       }
       return Response.error();
