@@ -27,6 +27,10 @@
 ## 起動
 WebサーバーまたはGitHub Pagesなどに配置し、HTTPSでアクセスしてください。PWAのインストールやService Workerは、通常HTTPS環境で動作します。
 
+## アプリ構成・参照整合性テスト
+
+`node tests/app-integrity.test.js` で、JavaScriptから参照するHTML要素ID、必須アセット、PWA manifest、アイコン、スクリプト・Service Worker登録を静的に確認します。JavaScriptの構文は `node --check js/main.js` で確認します。
+
 ## 表示・操作アクセシビリティテスト
 
 `node tests/responsive-accessibility.test.js` で、拡大操作を妨げないviewport設定、ゲーム画面の縦横比、タッチ操作、キーボードフォーカス、縮小モーション設定、主要操作ボタンのタップ領域を静的に確認します。ブラウザや実機での表示確認を代替するものではありません。
@@ -49,7 +53,7 @@ Node.js が利用できる環境で、リポジトリのルートから `node te
 
 ## 自動テスト
 
-GitHub Actionsで、開発ブランチへのpush時とmain向けPull Request時に、セーブデータ保護・ゲームバランス・表示アクセシビリティ・PWAオフライン資源・実行安定性のNode.js回帰テストを実行します。
+GitHub Actionsで、開発ブランチへのpush時とmain向けPull Request時に、JavaScript構文・アプリ構成・セーブデータ保護・ゲームバランス・表示アクセシビリティ・PWAオフライン資源・実行安定性のNode.js回帰テストを実行します。
 
 ## 更新履歴
 - v2.6.6：Service Workerの更新時、旧キャッシュ削除と新しいクライアント制御の完了を同じactivate待機処理で管理。
