@@ -1,1 +1,43 @@
-const CACHE="chappy-rider-v2.3.4";const FILES=["./","./index.html","./style.css","./manifest.json","./js/main.js","./assets/icons/icon-192.png","./assets/icons/icon-512.png"];self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("chappy-rider-")&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{let cp=r.clone();caches.open(CACHE).then(x=>x.put(e.request,cp));return r}).catch(()=>caches.match("./index.html"))))});
+const CACHE="chappy-rider-v2.3.5";
+const FILES=["./","./index.html","./style.css","./manifest.json","./js/main.js","./assets/icons/icon-192.png","./assets/icons/icon-512.png"];
+
+self.addEventListener("install",event=>{
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
+  self.skipWaiting();
+});
+
+self.addEventListener("activate",event=>{
+  event.waitUntil(
+    caches.keys().then(keys=>Promise.all(
+      keys.filter(key=>key.startsWith("chappy-rider-")&&key!==CACHE).map(key=>caches.delete(key))
+    ))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch",event=>{
+  const request=event.request;
+  const url=new URL(request.url);
+  // Leave cross-origin requests (for example Google Fonts) to the browser.
+  if(request.method!=="GET"||url.origin!==self.location.origin)return;
+
+  event.respondWith((async()=>{
+    const cached=await caches.match(request);
+    if(cached)return cached;
+
+    try{
+      const response=await fetch(request);
+      if(response.ok){
+        const cache=await caches.open(CACHE);
+        event.waitUntil(cache.put(request,response.clone()));
+      }
+      return response;
+    }catch(error){
+      if(request.mode==="navigate"){
+        const fallback=await caches.match("./index.html");
+        if(fallback)return fallback;
+      }
+      return Response.error();
+    }
+  })());
+});
