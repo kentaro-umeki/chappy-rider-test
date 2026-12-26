@@ -3,15 +3,16 @@ const c=document.getElementById("game"),g=c.getContext("2d",{alpha:false}),$=id=
 const bikes={red:{color:"#e95f45",price:0},blue:{color:"#4c9ee8",price:30},green:{color:"#59b86b",price:60},mtb:{color:"#f0a83c",price:90},road:{color:"#d9e5ef",price:120}};
 const btn={red:"bikeRed",blue:"bikeBlue",green:"bikeGreen",mtb:"bikeMtb",road:"bikeRoad"};
 let state="title",last=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],got=0;
-let muted=localStorage.getItem("chappyRiderMuted")==="true",audioCtx=null,vibrationOn=localStorage.getItem("chappyRiderVibration")!=="false";
-let best=+(localStorage.getItem("chappyRiderBest")||0),wallet=+(localStorage.getItem("chappyRiderCoins")||0),unlocked;
-try{unlocked=JSON.parse(localStorage.getItem("chappyRiderUnlocked")||'["red"]')}catch(e){unlocked=["red"]}
+const storage={get(key,fallback=null){try{const value=window.localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}},set(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}};
+let muted=storage.get("chappyRiderMuted")==="true",audioCtx=null,vibrationOn=storage.get("chappyRiderVibration")!=="false";
+let best=+(storage.get("chappyRiderBest","0")||0),wallet=+(storage.get("chappyRiderCoins","0")||0),unlocked;
+try{unlocked=JSON.parse(storage.get("chappyRiderUnlocked",'["red"]'))}catch(e){unlocked=["red"]}
 if(!Array.isArray(unlocked))unlocked=["red"];if(!unlocked.includes("red"))unlocked.push("red");
-let bike=localStorage.getItem("chappyRiderBike")||"red";if(!bikes[bike]||!unlocked.includes(bike))bike="red";
+let bike=storage.get("chappyRiderBike","red")||"red";if(!bikes[bike]||!unlocked.includes(bike))bike="red";
 let p={x:76,y:F-38,vy:0,on:true,frame:0};const rnd=(a,b)=>a+Math.random()*(b-a);
 function sound(f=440,d=.08,type="sine",v=.045){if(muted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==="suspended")audioCtx.resume();const o=audioCtx.createOscillator(),a=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(f,audioCtx.currentTime);a.gain.setValueAtTime(v,audioCtx.currentTime);a.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(a);a.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
 function vibrate(p){if(vibrationOn&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
-function save(){localStorage.setItem("chappyRiderCoins",wallet);localStorage.setItem("chappyRiderUnlocked",JSON.stringify(unlocked));localStorage.setItem("chappyRiderBike",bike);localStorage.setItem("chappyRiderBest",best);garageUI()}
+function save(){storage.set("chappyRiderCoins",wallet);storage.set("chappyRiderUnlocked",JSON.stringify(unlocked));storage.set("chappyRiderBike",bike);storage.set("chappyRiderBest",best);garageUI()}
 function garageUI(){$("walletCoins").textContent=wallet;$("garageCoins").textContent=wallet;Object.keys(bikes).forEach(k=>{$(k+"Status").textContent=unlocked.includes(k)?(bike===k?"✓ 使用中":"選択する"):"🔒 未解放";$(btn[k]).classList.toggle("selected",bike===k)})}
 function hud(){$("distance").textContent=Math.floor(dist)+" m";$("score").textContent=Math.floor(score);$("walletCoins").textContent=wallet}
 function reset(){t=dist=score=0;speed=190;spawn=1;coinSpawn=1.2;obs=[];coins=[];got=0;p={x:76,y:F-38,vy:0,on:true,frame:0};hud()}
@@ -75,8 +76,8 @@ $("soundBtn").textContent=muted?"🔇":"🔊";
 $("soundBtn").setAttribute("aria-label",muted?"効果音をオンにする":"効果音をオフにする");
 $("vibeBtn").textContent=vibrationOn?"📳":"📴";
 $("vibeBtn").setAttribute("aria-label",vibrationOn?"振動をオフにする":"振動をオンにする");
-$("soundBtn").onclick=()=>{muted=!muted;localStorage.setItem("chappyRiderMuted",String(muted));$("soundBtn").textContent=muted?"🔇":"🔊";$("soundBtn").setAttribute("aria-label",muted?"効果音をオンにする":"効果音をオフにする");if(!muted)sound(700,.07)};
-$("vibeBtn").onclick=()=>{vibrationOn=!vibrationOn;localStorage.setItem("chappyRiderVibration",String(vibrationOn));$("vibeBtn").textContent=vibrationOn?"📳":"📴";$("vibeBtn").setAttribute("aria-label",vibrationOn?"振動をオフにする":"振動をオンにする");if(vibrationOn)vibrate(25)};
+$("soundBtn").onclick=()=>{muted=!muted;storage.set("chappyRiderMuted",String(muted));$("soundBtn").textContent=muted?"🔇":"🔊";$("soundBtn").setAttribute("aria-label",muted?"効果音をオンにする":"効果音をオフにする");if(!muted)sound(700,.07)};
+$("vibeBtn").onclick=()=>{vibrationOn=!vibrationOn;storage.set("chappyRiderVibration",String(vibrationOn));$("vibeBtn").textContent=vibrationOn?"📳":"📴";$("vibeBtn").setAttribute("aria-label",vibrationOn?"振動をオフにする":"振動をオンにする");if(vibrationOn)vibrate(25)};
 $("pauseBtn").onclick=pause;$("resumeBtn").onclick=pause;$("pauseTitleBtn").onclick=()=>{$("pauseScreen").classList.add("hidden");$("pauseBtn").classList.add("hidden");state="title";reset();$("titleScreen").classList.remove("hidden");draw()};
 document.addEventListener("keydown",e=>{if(e.code==="Escape"){e.preventDefault();pause()}else if(e.code==="Space"||e.code==="ArrowUp"){if(state==="play"){e.preventDefault();jump()}else if(state==="title"){e.preventDefault();start()}else if(state==="paused"){e.preventDefault();pause()}}});
 $("startBtn").onclick=start;$("retryBtn").onclick=start;$("garageBtn").onclick=()=>garage("title");$("resultGarageBtn").onclick=()=>garage("result");
