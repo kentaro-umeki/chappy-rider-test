@@ -25,7 +25,45 @@ for(let o of obs){o.x-=speed*dt;if(!o.passed&&o.x+o.w<p.x){o.passed=true;score+=
 obs=obs.filter(o=>o.x>-70);for(let q of coins){q.x-=speed*dt;q.phase+=dt*5;if(!q.taken&&Math.hypot(p.x+25-q.x,p.y+18-q.y)<24){q.taken=true;got++;wallet++;score+=25;sound(920,.09,"sine",.05);vibrate(35);save()}}coins=coins.filter(q=>q.x>-30&&!q.taken);hud()}
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function bg(){let z=t*speed*.12;rect(0,0,W,640,"#9bdcf3");for(let i=0;i<5;i++){let x=((i*105-z*.18)%(W+90)+W+90)%(W+90)-45;rect(x,105+i%2*28,34,8,"#e9f8ff");rect(x+8,97+i%2*28,20,8,"#e9f8ff")}for(let i=0;i<8;i++){let x=((i*65-z*.45)%(W+70)+W+70)%(W+70)-55,bw=34+i%3*12,bh=100+i*37%100;rect(x,F-42-bh,bw,bh,"#6ca7bf");rect(x+4,F-36-bh,bw-8,bh-8,"#82bbce");for(let y=F-30-bh;y<F-12;y+=19)for(let xx=x+8;xx<x+bw-5;xx+=14)rect(xx,y,6,8,"#f9dc8a")}rect(0,F-44,W,44,"#e2c28a");rect(0,F-40,W,5,"#f8e1ad");rect(0,F,W,120,"#45566a");rect(0,F,W,7,"#f6d47b");for(let x=-40;x<W+40;x+=78){let xx=((x-z)%(W+78)+W+78)%(W+78)-40;rect(xx,F+70,38,5,"#e8e4d3")}}
-function player(){let x=p.x,y=p.y,b=p.on?Math.sin(p.frame)*1.5:0,style=bikes[bike];g.strokeStyle="#172b3e";g.lineWidth=bike==="mtb"?4:3;g.beginPath();g.arc(x+10,y+30+b,bike==="mtb"?9:8,0,7);g.arc(x+39,y+30+b,bike==="mtb"?9:8,0,7);g.stroke();g.strokeStyle=style.color;g.lineWidth=bike==="road"?2:3;g.beginPath();g.moveTo(x+10,y+30+b);g.lineTo(x+19,y+17+b);g.lineTo(x+31,y+17+b);g.lineTo(x+39,y+30+b);g.lineTo(x+10,y+30+b);g.stroke();if(bike==="mtb"){g.beginPath();g.moveTo(x+18,y+23+b);g.lineTo(x+30,y+23+b);g.stroke()}rect(x+21,y+8+b,5,13,"#263e58");rect(x+17,y+18+b,13,4,"#f3b34c");rect(x+23,y+3+b,7,7,"#f2c29b");rect(x+21,y+1+b,10,4,"#34465a");rect(x+26,y+11+b,5,8,"#2f78a5")}
+function player(){
+let x=p.x,y=p.y,b=p.on?Math.sin(p.frame)*1.5:0,style=bikes[bike];
+const rear=x+10,front=x+40,cy=y+30+b,mtb=bike==="mtb",road=bike==="road";
+const tire=mtb?10:road?5:8;
+g.lineCap="round";g.lineJoin="round";
+// Tires and rims
+g.strokeStyle="#172b3e";g.lineWidth=mtb?5:road?2.5:3;
+g.beginPath();g.arc(rear,cy,tire,0,Math.PI*2);g.arc(front,cy,tire,0,Math.PI*2);g.stroke();
+g.strokeStyle=mtb?"#c8d2dc":"#dce8ef";g.lineWidth=mtb?1.5:1;
+g.beginPath();g.arc(rear,cy,tire-3,0,Math.PI*2);g.arc(front,cy,tire-3,0,Math.PI*2);g.stroke();
+// Frame geometry
+const seat={x:x+19,y:y+17+b},crank={x:x+27,y:y+29+b},head={x:x+32,y:y+15+b};
+g.strokeStyle=style.color;g.lineWidth=mtb?4:road?2.4:3.2;
+g.beginPath();
+g.moveTo(rear,cy);g.lineTo(seat.x,seat.y);g.lineTo(crank.x,crank.y);g.lineTo(rear,cy);
+g.moveTo(seat.x,seat.y);g.lineTo(head.x,head.y);g.lineTo(crank.x,crank.y);
+g.moveTo(head.x,head.y);g.lineTo(front,cy);g.stroke();
+// Seat and handlebars
+g.strokeStyle="#263e58";g.lineWidth=3;
+g.beginPath();g.moveTo(seat.x-4,seat.y-2);g.lineTo(seat.x+5,seat.y-2);g.moveTo(head.x,head.y);g.lineTo(head.x+5,head.y-4);g.stroke();
+if(road){
+g.beginPath();g.moveTo(head.x+5,head.y-4);g.lineTo(head.x+10,head.y-2);g.lineTo(head.x+7,head.y+3);g.lineTo(head.x+4,head.y+1);g.stroke();
+}else{
+g.beginPath();g.moveTo(head.x+3,head.y-5);g.lineTo(head.x+9,head.y-5);g.stroke();
+}
+// MTB fork, suspension and knobby tire accents
+if(mtb){
+g.strokeStyle="#e7edf2";g.lineWidth=2;
+g.beginPath();g.moveTo(head.x+1,head.y+1);g.lineTo(front-2,cy-1);g.stroke();
+g.strokeStyle="#172b3e";g.lineWidth=1.5;
+for(let a=0;a<8;a++){let ang=a*Math.PI/4;g.beginPath();g.moveTo(rear+Math.cos(ang)*8,cy+Math.sin(ang)*8);g.lineTo(rear+Math.cos(ang)*11,cy+Math.sin(ang)*11);g.moveTo(front+Math.cos(ang)*8,cy+Math.sin(ang)*8);g.lineTo(front+Math.cos(ang)*11,cy+Math.sin(ang)*11);g.stroke()}
+}
+// Rider
+g.strokeStyle="#263e58";g.lineWidth=3;
+g.beginPath();g.moveTo(x+24,y+11+b);g.lineTo(x+20,y+19+b);g.lineTo(x+28,y+23+b);g.stroke();
+g.fillStyle="#f2c29b";g.beginPath();g.arc(x+27,y+5+b,4,0,Math.PI*2);g.fill();
+g.fillStyle="#34465a";g.beginPath();g.arc(x+27,y+3+b,4.5,Math.PI,Math.PI*2);g.fill();
+g.strokeStyle="#2f78a5";g.lineWidth=4;g.beginPath();g.moveTo(x+22,y+13+b);g.lineTo(x+29,y+17+b);g.stroke();
+}
 function draw(){bg();for(let o of obs){if(o.type==="cone"){rect(o.x+4,o.y+5,14,15,"#f28b35");rect(o.x,o.y+26,22,4,"#6d4a3a")}else if(o.type==="barrier"){rect(o.x+3,o.y+5,28,7,"#f4e6c8");rect(o.x+6,o.y+5,6,7,"#e45b43");rect(o.x+18,o.y+5,6,7,"#e45b43");rect(o.x+7,o.y+12,4,22,"#8c654b");rect(o.x+24,o.y+12,4,22,"#8c654b")}else rect(o.x,o.y+4,o.w,o.h-4,"#26384b")}for(let q of coins){let y=q.y+Math.sin(q.phase)*3;g.fillStyle="#a9651d";g.beginPath();g.arc(q.x,y,10,0,7);g.fill();g.fillStyle="#ffd34e";g.beginPath();g.arc(q.x,y,8,0,7);g.fill();rect(q.x-2,y-5,4,10,"#fff0a3")}player()}
 function loop(now){if(state!=="play")return;let dt=Math.min((now-last)/1000,.035);last=now;update(dt);draw();if(state==="play")requestAnimationFrame(loop)}
 function garage(from){state="garage";$("pauseBtn").classList.add("hidden");$("titleScreen").classList.add("hidden");$("gameOverScreen").classList.add("hidden");$("garageScreen").classList.remove("hidden");$("garageBackBtn").dataset.from=from;$("garageMessage").textContent="コインを集めて新しい自転車を解放しよう！";garageUI();draw()}
