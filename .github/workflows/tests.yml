@@ -26,3 +26,5 @@ jobs:
         run: node tests/responsive-accessibility.test.js
       - name: Run PWA and offline resource checks
         run: node tests/pwa-offline.test.js
+      - name: Run runtime stability checks
+        run: node tests/runtime-stability.test.js
