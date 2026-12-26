@@ -50,6 +50,11 @@ for (const [name, bike] of Object.entries(bikes)) {
     totalAirTime < MIN_SPAWN_INTERVAL,
     name + ": cannot land before the next minimum-interval obstacle"
   );
+  const minimumGroundRecovery = MIN_SPAWN_INTERVAL - totalAirTime;
+  assert.ok(
+    minimumGroundRecovery > 0.2,
+    name + ": insufficient ground recovery before the next minimum-interval obstacle"
+  );
 
   console.log(
     name +
@@ -57,6 +62,8 @@ for (const [name, bike] of Object.entries(bikes)) {
       (latestLaunch - earliestLaunch).toFixed(3) +
       "s; airtime " +
       totalAirTime.toFixed(3) +
+      "s; minimum recovery " +
+      minimumGroundRecovery.toFixed(3) +
       "s"
   );
 }
