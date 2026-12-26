@@ -7,3 +7,8 @@ button:active{transform:translateY(1px)}
 #gameOverScreen:not(.hidden) .panel{animation:result-pop .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes result-pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#gameOverScreen:not(.hidden) .panel{animation:none}}
+
+/* Personal-best celebration, shown only when a run beats the saved record. */
+.new-record{margin:0 auto 7px;padding:5px 10px;width:max-content;border:1px solid #ffd166;border-radius:999px;color:#ffd166;font-size:12px;font-weight:900;letter-spacing:1px;animation:record-glow .8s ease-in-out infinite alternate}
+@keyframes record-glow{from{transform:scale(1);opacity:.8}to{transform:scale(1.05);opacity:1}}
+@media(prefers-reduced-motion:reduce){.new-record{animation:none}}
