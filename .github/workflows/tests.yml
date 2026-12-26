@@ -24,6 +24,8 @@ jobs:
         run: node tests/app-integrity.test.js
       - name: Run browser startup smoke checks
         run: node tests/startup-smoke.test.js
+      - name: Run saved game data validation checks
+        run: node tests/save-data-validation.test.js
       - name: Run storage rollback regression
         run: node tests/storage-rollback.test.js
       - name: Run game balance regression
