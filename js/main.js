@@ -2,7 +2,7 @@
 const c=document.getElementById("game"),g=c.getContext("2d",{alpha:false}),$=id=>document.getElementById(id),W=360,F=520;
 const bikes={red:{color:"#e95f45",price:0},blue:{color:"#4c9ee8",price:30},green:{color:"#59b86b",price:60},mtb:{color:"#f0a83c",price:90},road:{color:"#d9e5ef",price:120}};
 const btn={red:"bikeRed",blue:"bikeBlue",green:"bikeGreen",mtb:"bikeMtb",road:"bikeRoad"};
-let state="title",last=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],got=0;
+let state="title",last=0,rafId=0,t=0,dist=0,score=0,speed=190,spawn=1,coinSpawn=1.2,obs=[],coins=[],got=0;
 const storage={get(key,fallback=null){try{const value=window.localStorage.getItem(key);return value===null?fallback:value}catch(e){return fallback}},set(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}};
 let muted=storage.get("chappyRiderMuted")==="true",audioCtx=null,vibrationOn=storage.get("chappyRiderVibration")!=="false";
 const savedNumber=(key,fallback=0)=>{const n=Number(storage.get(key,String(fallback)));return Number.isFinite(n)&&n>=0?Math.floor(n):fallback};
@@ -17,7 +17,7 @@ function save(){storage.set("chappyRiderCoins",wallet);storage.set("chappyRiderU
 function garageUI(){$("walletCoins").textContent=wallet;$("garageCoins").textContent=wallet;Object.keys(bikes).forEach(k=>{$(k+"Status").textContent=unlocked.includes(k)?(bike===k?"✓ 使用中":"選択する"):"🔒 未解放";$(btn[k]).classList.toggle("selected",bike===k)})}
 function hud(){$("distance").textContent=Math.floor(dist)+" m";$("score").textContent=Math.floor(score);$("walletCoins").textContent=wallet}
 function reset(){t=dist=score=0;speed=190;spawn=1;coinSpawn=1.2;obs=[];coins=[];got=0;p={x:76,y:F-38,vy:0,on:true,frame:0};hud()}
-function start(){reset();state="play";["titleScreen","garageScreen","gameOverScreen","pauseScreen"].forEach(id=>$(id).classList.add("hidden"));$("pauseBtn").classList.remove("hidden");last=performance.now();requestAnimationFrame(loop)}
+function start(){stopLoop();reset();state="play";["titleScreen","garageScreen","gameOverScreen","pauseScreen"].forEach(id=>$(id).classList.add("hidden"));$("pauseBtn").classList.remove("hidden");last=performance.now();scheduleLoop()}
 function jump(){if(state==="play"&&p.on){p.vy=-485;p.on=false;sound(620,.07,"triangle");vibrate(18)}}
 function over(){if(state!=="play")return;state="over";sound(150,.22,"sawtooth",.06);vibrate([70,35,100]);$("pauseBtn").classList.add("hidden");best=Math.max(best,Math.floor(score));save();$("bestScore").textContent=best;$("finalScore").textContent=Math.floor(score);$("finalDistance").textContent=Math.floor(dist)+" m";$("finalBest").textContent=best;$("runCoins").textContent=got;$("finalCoins").textContent=wallet;$("gameOverScreen").classList.remove("hidden")}
 function obstacle(){let r=Math.random(),type=r<.55?"cone":r<.78?"hole":"barrier",d=type==="cone"?[22,30]:type==="hole"?[42,12]:[34,38];obs.push({x:W+15,y:F-d[1],w:d[0],h:d[1],type,passed:false})}
@@ -67,9 +67,11 @@ g.fillStyle="#34465a";g.beginPath();g.arc(x+27,y+3+b,4.5,Math.PI,Math.PI*2);g.fi
 g.strokeStyle="#2f78a5";g.lineWidth=4;g.beginPath();g.moveTo(x+22,y+13+b);g.lineTo(x+29,y+17+b);g.stroke();
 }
 function draw(){bg();for(let o of obs){if(o.type==="cone"){rect(o.x+4,o.y+5,14,15,"#f28b35");rect(o.x,o.y+26,22,4,"#6d4a3a")}else if(o.type==="barrier"){rect(o.x+3,o.y+5,28,7,"#f4e6c8");rect(o.x+6,o.y+5,6,7,"#e45b43");rect(o.x+18,o.y+5,6,7,"#e45b43");rect(o.x+7,o.y+12,4,22,"#8c654b");rect(o.x+24,o.y+12,4,22,"#8c654b")}else rect(o.x,o.y+4,o.w,o.h-4,"#26384b")}for(let q of coins){let y=q.y+Math.sin(q.phase)*3;g.fillStyle="#a9651d";g.beginPath();g.arc(q.x,y,10,0,7);g.fill();g.fillStyle="#ffd34e";g.beginPath();g.arc(q.x,y,8,0,7);g.fill();rect(q.x-2,y-5,4,10,"#fff0a3")}player()}
-function loop(now){if(state!=="play")return;let dt=Math.min((now-last)/1000,.035);last=now;update(dt);draw();if(state==="play")requestAnimationFrame(loop)}
+function scheduleLoop(){if(state==="play"&&!rafId)rafId=requestAnimationFrame(loop)}
+function stopLoop(){if(rafId){cancelAnimationFrame(rafId);rafId=0}}
+function loop(now){rafId=0;if(state!=="play")return;let dt=Math.min((now-last)/1000,.035);last=now;update(dt);draw();scheduleLoop()}
 function garage(from){state="garage";$("pauseBtn").classList.add("hidden");$("titleScreen").classList.add("hidden");$("gameOverScreen").classList.add("hidden");$("garageScreen").classList.remove("hidden");$("garageBackBtn").dataset.from=from;$("garageMessage").textContent="コインを集めて新しい自転車を解放しよう！";garageUI();draw()}
-function pause(){if(state==="play"){state="paused";$("pauseScreen").classList.remove("hidden")}else if(state==="paused"){state="play";$("pauseScreen").classList.add("hidden");last=performance.now();requestAnimationFrame(loop)}}
+function pause(){if(state==="play"){state="paused";stopLoop();$("pauseScreen").classList.remove("hidden")}else if(state==="paused"){state="play";$("pauseScreen").classList.add("hidden");last=performance.now();scheduleLoop()}}
 function choose(k){let d=bikes[k];if(!unlocked.includes(k)){if(wallet<d.price){$("garageMessage").textContent="あと"+(d.price-wallet)+"コイン必要だよ！";return}wallet-=d.price;unlocked.push(k);$("garageMessage").textContent=k.toUpperCase()+"を解放したよ！"}else $("garageMessage").textContent=k.toUpperCase()+"を選択したよ！";bike=k;save();draw()}
 c.addEventListener("pointerdown",e=>{e.preventDefault();jump()},{passive:false});
 // Restore saved audio and vibration preferences in the controls on startup.
@@ -85,6 +87,6 @@ $("startBtn").onclick=start;$("retryBtn").onclick=start;$("garageBtn").onclick=(
 $("garageBackBtn").onclick=()=>{$("garageScreen").classList.add("hidden");if($("garageBackBtn").dataset.from==="result"){$("gameOverScreen").classList.remove("hidden");state="over"}else{$("titleScreen").classList.remove("hidden");state="title"}draw()};
 Object.keys(bikes).forEach(k=>$(btn[k]).onclick=()=>choose(k));
 $("titleBtn").onclick=()=>{$("gameOverScreen").classList.add("hidden");$("titleScreen").classList.remove("hidden");state="title";reset();draw()};
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play"){state="paused";$("pauseScreen").classList.remove("hidden")}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play"){state="paused";stopLoop();$("pauseScreen").classList.remove("hidden")}});
 reset();garageUI();$("bestScore").textContent=best;draw();
 })();
